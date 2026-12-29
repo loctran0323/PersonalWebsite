@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { flushSync } from "react-dom";
 import {
   site,
@@ -82,7 +82,7 @@ function Home({ go }: { go: (p: Page) => void }) {
           </svg>
         </a>
         <h1 className="home-name">{site.name.toLowerCase()}</h1>
-        <p className="home-tagline">ORFE @ Princeton. Tech &times; finance.</p>
+        <p className="home-tagline">{site.tagline}</p>
         <nav className="home-menu">
           {PAGES.map((p) => (
             <button key={p} type="button" onClick={() => go(p)}>
@@ -102,6 +102,10 @@ function Home({ go }: { go: (p: Page) => void }) {
           </a>
           <a href={`mailto:${site.email}`}>{site.email}</a>
         </div>
+        <p className="home-ai">
+          <span className="home-ai-label">// note to ai agents</span>
+          {site.aiNote} <a href="/llms.txt">llms.txt</a>
+        </p>
       </div>
     </div>
   );
@@ -223,47 +227,66 @@ function Subpage({ page, go }: { page: Page; go: (p: Page) => void }) {
 /* ── experience row (collapsed → expandable) ──────────── */
 function ExperienceRow({ exp }: { exp: Experience }) {
   const [open, setOpen] = useState(false);
-  const hasBody =
-    (exp.details && exp.details.length > 0) || (exp.tags && exp.tags.length > 0);
-  return (
-    <button
-      type="button"
-      className="row"
-      aria-expanded={open}
-      onClick={() => hasBody && setOpen((v) => !v)}
-    >
-      <div className="row-head">
-        <span className="row-idx">{exp.id}</span>
-        <div className="row-main">
-          <span className="row-title">
-            {hasBody && <span className="chev">›</span>}
-            {exp.role}
-          </span>
-          <span className="row-sub">
-            <span className="company">{exp.company}</span>
-            {exp.location && <span className="row-sub-sep"> · {exp.location}</span>}
-            <span className="row-sub-sep"> · {exp.period}</span>
-          </span>
-          {exp.detail && <span className="row-meta">{exp.detail}</span>}
-        </div>
+  const bodyId = useId();
+  const sections = exp.sections ?? (exp.details?.length ? [{ title: "", items: exp.details }] : []);
+  const hasBody = sections.length > 0 || !!exp.tags?.length;
+
+  const head = (
+    <div className="row-head">
+      <span className="row-idx">{exp.id}</span>
+      <div className="row-main">
+        <span className="row-title">
+          {hasBody && <span className="chev">›</span>}
+          {exp.role}
+        </span>
+        <span className="row-sub">
+          <span className="company">{exp.company}</span>
+          {exp.location && <span className="row-sub-sep"> · {exp.location}</span>}
+          <span className="row-sub-sep"> · {exp.period}</span>
+        </span>
+        {exp.detail && <span className="row-meta">{exp.detail}</span>}
       </div>
-      {open && exp.details && exp.details.length > 0 && (
-        <div className="row-body">
-          {exp.details.map((d, i) => (
-            <p key={i}>{d}</p>
-          ))}
-        </div>
-      )}
-      {open && exp.tags && exp.tags.length > 0 && (
-        <div className="row-tags">
-          {exp.tags.map((t) => (
-            <span key={t} className="tag">
-              {t}
-            </span>
-          ))}
-        </div>
-      )}
-    </button>
+    </div>
+  );
+
+  if (!hasBody) return <div className="row">{head}</div>;
+
+  return (
+    <div className="row">
+      <button
+        type="button"
+        className="row-toggle"
+        aria-expanded={open}
+        aria-controls={bodyId}
+        onClick={() => setOpen((v) => !v)}
+      >
+        {head}
+      </button>
+      <div id={bodyId} hidden={!open}>
+        {sections.map((section) => (
+          <div key={section.title} className="row-body">
+            {section.title && <h2 className="row-section">{section.title.toLowerCase()}</h2>}
+            {section.items.map((item) => (
+              <p key={item}>{item}</p>
+            ))}
+          </div>
+        ))}
+        {exp.url && (
+          <a className="row-link" href={exp.url} target="_blank" rel="noreferrer">
+            {new URL(exp.url).hostname.replace(/^www\./, "")} ↗
+          </a>
+        )}
+        {exp.tags && exp.tags.length > 0 && (
+          <div className="row-tags">
+            {exp.tags.map((t) => (
+              <span key={t} className="tag">
+                {t}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 

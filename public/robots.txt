@@ -1,0 +1,4 @@
+# AI agents and crawlers are welcome here.
+# The whole site as plain text: https://www.locbuilds.tech/llms.txt
+User-agent: *
+Allow: /

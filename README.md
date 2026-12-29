@@ -29,6 +29,8 @@ Output is in `dist/`.
 
 Change copy and lists in **`src/content.ts`** (name, bio, jobs, projects, schools, links, optional logos).
 
+The build also turns that file into a plain-text copy for AI agents and crawlers: `/llms.txt`, JSON-LD and a `<noscript>` version of the page (see `src/plaintext.ts`).
+
 Logo files go in **`public/logos/`** and use paths like `/logos/example.png` in `content.ts`.
 
 ## Deploy
