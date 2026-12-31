@@ -18,6 +18,7 @@ export const site = {
   links: {
     github: "https://github.com/loctran0323",
     linkedin: "https://www.linkedin.com/in/loctran0323",
+    x: "https://x.com/locbuilds",
     twitter: "",
   },
   facts: [
@@ -352,9 +353,9 @@ export const leadership: Leadership[] = [
   },
   {
     id: "02",
-    role: "Industrials Sector Lead",
+    role: "Lead Equity Research Analyst",
     org: "Ajyal Collective",
-    period: "2025",
+    period: "Jul 2025 – Sep 2025",
     detail: "Led a group of undergraduate equity research analysts covering industrials.",
     details: [
       "Managed the industrials team of undergraduate equity research analysts.",
@@ -389,15 +390,50 @@ export const leadership: Leadership[] = [
   },
 ];
 
+/** Short programs, listed under leadership */
+export const programs: Leadership[] = [
+  {
+    id: "01",
+    role: "2026 Global Markets Bootcamp",
+    org: "Nomura",
+    period: "Jan 2026",
+    detail: "Ranked 1st of 32 participants for PNL and AM% in a virtual trading simulator.",
+    details: [],
+  },
+  {
+    id: "02",
+    role: "Insights Programs",
+    org: "Goldman Sachs",
+    period: "Dec 2024",
+    detail: "Participant in the Possibilities Summit and Virtual Insights Series.",
+    details: [],
+  },
+];
+
 export type Certification = {
   id: string;
   name: string;
-  issuer?: string;
+  issuer: string;
+  date: string;
+  /** Public page that verifies the certificate */
+  url: string;
 };
 
 export const certifications: Certification[] = [
-  { id: "01", name: "Bloomberg Market Concepts" },
-  { id: "02", name: "Financial and Valuation Modeling Certification", issuer: "WallStreetPrep" },
+  {
+    id: "01",
+    name: "Bloomberg Market Concepts",
+    issuer: "Bloomberg",
+    date: "Mar 2026",
+    url: "https://portal.bloombergforeducation.com/certificates/xb5jxrj9zdRjuAJDTq58Br3D",
+  },
+  {
+    id: "02",
+    name: "Financial & Valuation Modeling",
+    issuer: "Wall Street Prep",
+    date: "Mar 2026",
+    url: "https://www.credential.net/b0169b70-7f64-422d-ba16-390dcd570e0c",
+  },
 ];
 
 export type CourseTerm = {

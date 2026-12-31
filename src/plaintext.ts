@@ -6,13 +6,22 @@ import {
   experiences,
   projects,
   leadership,
+  programs,
   education,
   certifications,
   skillGroups,
+  type Leadership,
 } from "./content.ts";
 
 type Entry = { title: string; meta: string; summary?: string; bullets: string[] };
 type Section = { title: string; entries: Entry[] };
+
+const leadershipEntry = (l: Leadership): Entry => ({
+  title: `${l.role}, ${l.org}`,
+  meta: l.period,
+  summary: l.detail,
+  bullets: l.details,
+});
 
 const sections: Section[] = [
   {
@@ -33,15 +42,8 @@ const sections: Section[] = [
       bullets: [],
     })),
   },
-  {
-    title: "Leadership",
-    entries: leadership.map((l) => ({
-      title: `${l.role}, ${l.org}`,
-      meta: l.period,
-      summary: l.detail,
-      bullets: l.details,
-    })),
-  },
+  { title: "Leadership", entries: leadership.map(leadershipEntry) },
+  { title: "Programs", entries: programs.map(leadershipEntry) },
   {
     title: "Education",
     entries: education.map((e) => ({
@@ -55,18 +57,15 @@ const sections: Section[] = [
   },
   {
     title: "Skills",
-    entries: [
-      {
-        title: "Skills and certifications",
-        meta: "",
-        bullets: [
-          ...skillGroups.map((g) => `${g.title}: ${g.items.join(", ")}`),
-          `Certifications: ${certifications
-            .map((c) => (c.issuer ? `${c.name} (${c.issuer})` : c.name))
-            .join(", ")}`,
-        ],
-      },
-    ],
+    entries: skillGroups.map((g) => ({ title: g.title, meta: g.items.join(", "), bullets: [] })),
+  },
+  {
+    title: "Certifications",
+    entries: certifications.map((c) => ({
+      title: c.name,
+      meta: [c.issuer, c.date, c.url].join(" · "),
+      bullets: [],
+    })),
   },
 ];
 
@@ -74,6 +73,7 @@ const contact = [
   `Email: ${site.email}`,
   `GitHub: ${site.links.github}`,
   `LinkedIn: ${site.links.linkedin}`,
+  `X: ${site.links.x}`,
   `Resume: ${site.resumeUrl}`,
 ];
 
@@ -143,7 +143,7 @@ export function jsonLd(): string {
     url: site.url,
     description: site.bio,
     email: `mailto:${site.email}`,
-    sameAs: [site.links.github, site.links.linkedin],
+    sameAs: [site.links.github, site.links.linkedin, site.links.x],
     affiliation: { "@type": "CollegeOrUniversity", name: education[0].school },
     knowsAbout: skillGroups
       .filter((g) => !["Spoken", "Interests"].includes(g.title))

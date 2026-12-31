@@ -5,17 +5,26 @@ import {
   experiences,
   projects,
   leadership,
+  programs,
   education,
   skillGroups,
   certifications,
   quotes,
   type Experience,
   type Education,
+  type Leadership,
 } from "./content";
 
 type Page = "home" | "experience" | "projects" | "leadership" | "education" | "skills" | "quotes";
 
 const PAGES: Page[] = ["experience", "projects", "leadership", "education", "skills", "quotes"];
+
+/** Tab names that differ from the page's #hash, which stays short so old links keep working. */
+const LABELS: Partial<Record<Page, string>> = {
+  leadership: "leadership & programs",
+  skills: "skills & certifications",
+};
+const label = (p: Page) => LABELS[p] ?? p;
 
 function readHash(): Page {
   if (typeof window === "undefined") return "home";
@@ -86,7 +95,7 @@ function Home({ go }: { go: (p: Page) => void }) {
         <nav className="home-menu">
           {PAGES.map((p) => (
             <button key={p} type="button" onClick={() => go(p)}>
-              {p}
+              {label(p)}
             </button>
           ))}
         </nav>
@@ -99,6 +108,9 @@ function Home({ go }: { go: (p: Page) => void }) {
           </a>
           <a href={site.links.linkedin} target="_blank" rel="noreferrer">
             linkedin
+          </a>
+          <a href={site.links.x} target="_blank" rel="noreferrer">
+            x
           </a>
           <a href={`mailto:${site.email}`}>{site.email}</a>
         </div>
@@ -127,13 +139,13 @@ function Subpage({ page, go }: { page: Page; go: (p: Page) => void }) {
               className={`tab${p === page ? " is-active" : ""}`}
               onClick={() => go(p)}
             >
-              {p}
+              {label(p)}
             </button>
           ))}
         </div>
       </div>
 
-      <h1 className="subpage-title">// {page}</h1>
+      <h1 className="subpage-title">// {label(page)}</h1>
 
       {page === "experience" &&
         experiences.map((e) => <ExperienceRow key={e.id} exp={e} />)}
@@ -158,20 +170,17 @@ function Subpage({ page, go }: { page: Page; go: (p: Page) => void }) {
           </div>
         ))}
 
-      {page === "leadership" &&
-        leadership.map((l) => (
-          <ExperienceRow
-            key={l.id}
-            exp={{
-              id: l.id,
-              role: l.role,
-              company: l.org,
-              period: l.period,
-              detail: l.detail,
-              details: l.details,
-            }}
-          />
-        ))}
+      {page === "leadership" && (
+        <>
+          {leadership.map((l) => (
+            <LeadershipRow key={l.id} item={l} />
+          ))}
+          <h2 className="subpage-subtitle">// programs</h2>
+          {programs.map((p) => (
+            <LeadershipRow key={p.id} item={p} />
+          ))}
+        </>
+      )}
 
       {page === "education" &&
         education.map((ed) => <EducationRow key={ed.id} edu={ed} />)}
@@ -187,8 +196,12 @@ function Subpage({ page, go }: { page: Page; go: (p: Page) => void }) {
           <h2 className="subpage-subtitle">// certifications</h2>
           {certifications.map((c) => (
             <div key={c.id} className="cert-row">
-              <span className="cert-name">{c.name}</span>
-              {c.issuer && <span className="cert-issuer">{c.issuer}</span>}
+              <a className="cert-name" href={c.url} target="_blank" rel="noreferrer">
+                {c.name}
+              </a>
+              <span className="cert-issuer">
+                {c.issuer} · {c.date}
+              </span>
             </div>
           ))}
         </>
@@ -288,6 +301,10 @@ function ExperienceRow({ exp }: { exp: Experience }) {
       </div>
     </div>
   );
+}
+
+function LeadershipRow({ item }: { item: Leadership }) {
+  return <ExperienceRow exp={{ ...item, company: item.org }} />;
 }
 
 /* ── education row (courses always listed, low-key) ───── */
